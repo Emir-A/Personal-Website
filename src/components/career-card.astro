@@ -27,7 +27,7 @@ const skillContainerClasses = `flex flex-wrap gap-2 ${isLeft ? 'justify-end' : '
   <p class="text-subtext font-body text-sm leading-relaxed mb-4">{item.description}</p>
   <div class={skillContainerClasses}>
     {item.skills.map((skill: string) => (
-      <span class={`rounded-md text-[10px] px-2 md:px-4 py-1 bg-accent/5 border border-accent/10 text-accent/80 group-hover:border-accent/40 group-hover:text-accent`}>{skill}</span>
+      <span class={`rounded-md text-xs px-2 md:px-4 py-1 bg-accent/5 border border-accent/10 text-maintext group-hover:border-accent/40`}>{skill}</span>
     ))}
   </div>
 </div>

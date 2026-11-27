@@ -2,7 +2,6 @@
 import { getCollection, render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import Layout from "../../layouts/Layout.astro";
-import Nav from "../../components/nav.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -20,8 +19,6 @@ const { Content } = await render(post);
 ---
 
 <Layout title={post.data.title}>
-  <Nav />
-
   <article class="section-container min-h-[80vh] pt-28 md:pt-36">
     <div class="container mx-auto max-w-3xl">
       <a href="/blog" class="inline-flex items-center gap-2 text-accent/80 hover:text-accent text-sm mb-8 transition-colors">

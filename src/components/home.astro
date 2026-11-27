@@ -8,6 +8,8 @@ import HeroBackground from './hero-background.astro';
 const data = await getProfileData();
 const { name, photoUrl, introHtml, resumeUrl, socials } = data;
 const profileImage = await resolveAssetImage(photoUrl);
+const resumeLink = resumeUrl?.trim();
+const hasResume = resumeLink && /^(?:https?:\/\/\S+|\/(?![\/\\])\S+)$/i.test(resumeLink);
 ---
 
 <section id="home" class="relative isolate flex flex-col items-center justify-center section-container md:pt-30 gap-1 min-h-[80vh] text-center">
@@ -52,9 +54,9 @@ const profileImage = await resolveAssetImage(photoUrl);
     />
   </div>
 
-  <div class="mt-8 mb-4 reveal-content" style="animation-delay: 400ms;">
+  {hasResume && <div class="mt-8 mb-4 reveal-content" style="animation-delay: 400ms;">
     <a 
-      href={resumeUrl} 
+      href={resumeLink}
       target="_blank" 
       rel="noopener noreferrer"
       class="group relative inline-flex items-center justify-center px-10 py-2 bg-white/5 border border-white/10 rounded-full text-maintext font-body transition-all duration-300
@@ -71,32 +73,33 @@ const profileImage = await resolveAssetImage(photoUrl);
           View Resume
         </span>
         
-        <span class="text-[10px] text-subtext font-light whitespace-nowrap transition-all duration-300 
+        <span class="text-xs text-subtext font-light whitespace-nowrap transition-all duration-300
                      /* Mobile: Always visible */
                      opacity-100 translate-y-0 
                      /* Desktop: Hidden until hover */
-                     md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0">
+                     md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:group-focus-visible:opacity-100 md:group-focus-visible:translate-y-0">
           Downloads PDF file
         </span>
       </div>
       
       <div class="absolute inset-0 rounded-full blur-md bg-accent/20 -z-10 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-500"></div>
     </a>
-</div>
+  </div>}
 
-  <div class="flex gap-6 mt-4 reveal-content" style="animation-delay: 500ms;">
+  <div class="flex gap-4 mt-4 reveal-content" style="animation-delay: 500ms;">
     {socials.filter((social) => social.url && social.url !== "#" && social.url !== "").map((social) => (
       <a 
         href={social.url} 
         target="_blank" 
-        class="group relative flex flex-col items-center justify-center transition-all duration-300 hover:scale-110"
+        rel="noopener noreferrer"
+        class="group relative flex size-11 flex-col items-center justify-center rounded-md transition-transform duration-300 motion-safe:hover:scale-110"
       >
         <Icon 
         name={social.icon} 
         class="w-8 h-8 text-maintext group-hover:text-accent transition-colors duration-300" 
       />
 
-      <span class="absolute -bottom-6 scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 text-xs text-accent font-body">
+      <span class="absolute -bottom-6 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity motion-safe:duration-300 text-xs text-accent font-body">
         {social.name}
       </span>
       </a>
@@ -107,16 +110,12 @@ const profileImage = await resolveAssetImage(photoUrl);
 
 <style is:global>
   .reveal-content {
-    opacity: 0;
-    transform: translateY(20px);
     animation: revealIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
 
   @keyframes revealIn {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { transform: translateY(0.5rem); }
+    to { transform: translateY(0); }
   }
   
   /* profile photo floating animation */

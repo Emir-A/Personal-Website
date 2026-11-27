@@ -51,7 +51,7 @@
     },
     {
       "name": "Twitter",
-      "url": "https://x.com/home",
+      "url": "",
       "icon": "mdi:twitter",
       "showInContact": true
     }
