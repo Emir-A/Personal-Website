@@ -5,7 +5,7 @@
     "images": [""],
     "tech": ["Flutter", "Dart"],
     "platforms": ["cellphone", "android"],
-    "link": "https://github.com/Emir-A/Almond-Tracker",
+    "link": null,
     "category": "Mobile App"
   },
   {
@@ -14,7 +14,7 @@
     "images": ["PDF.png"],
     "tech": ["React", "Vite", "Tailwind CSS", "Express", "Node.js"],
     "platforms": ["web", "server"],
-    "link": "https://github.com/Emir-A/local-pdf-maker",
+    "link": null,
     "category": "Web Tool"
   }
 ]
