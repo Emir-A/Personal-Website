@@ -4,9 +4,10 @@ import { SITE_CONFIG } from '../config.ts';
 
 interface Props {
   title: string;
+  matrixBackground?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, matrixBackground = true } = Astro.props;
 
 const baseTheme = SITE_CONFIG.baseTheme;
 const defaultTheme = `${baseTheme}-dark`;
@@ -34,11 +35,13 @@ const defaultTheme = `${baseTheme}-dark`;
 
   </head>
   <body class="bg-container relative min-h-screen overflow-x-hidden antialiased">
-    <div 
-      id="matrix-container" 
-      class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"
-      style="mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);"
-    ></div>
+    {matrixBackground && (
+      <div
+        id="matrix-container"
+        class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"
+        style="mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);"
+      ></div>
+    )}
 
     <main class="px-2 sm:px-12 md:px-14 lg:px-28 max-w-360 mx-auto relative z-0">
         <slot />
@@ -107,10 +110,10 @@ const defaultTheme = `${baseTheme}-dark`;
       }
 
 
-      if (window.innerWidth > 768) {
+      if (container && window.innerWidth > 768) {
         // one letter every 250ms
         setInterval(createLetter, 250);
-      } else {
+      } else if (container) {
         // Static scatter effect for mobile optimization
         const mobileCount = 20; 
         for (let i = 0; i < mobileCount; i++) {
