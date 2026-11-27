@@ -15,8 +15,37 @@ const { webpageTitle } = data;
 <Layout title={webpageTitle} matrixBackground={false}>
   	<Nav />
 	<Home />
-	<Experience />
-	<Projects />
-	<Tech />
+	<div class="portfolio-texture">
+		<Experience />
+		<Projects />
+		<Tech />
+	</div>
 	<Contact />
 </Layout>
+
+<style>
+  .portfolio-texture {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .portfolio-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-accent);
+    opacity: 0.14;
+    /* Unevenly spaced pixels avoid visible scanlines at fractional zoom. */
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='53' height='47' viewBox='0 0 53 47'%3E%3Cpath d='M4 5h2v2H4zM33 7h2v2h-2zM20 13h1v1h-1zM46 18h2v2h-2zM12 23h2v2h-2zM36 28h1v1h-1zM23 34h2v2h-2zM2 39h1v1H2zM47 42h2v2h-2z'/%3E%3C/svg%3E") repeat,
+      linear-gradient(transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(90deg, transparent, #000 13%, #0004 45% 55%, #000 87%, transparent);
+    mask-composite: intersect;
+  }
+
+  :global([data-theme$='-light']) .portfolio-texture::before {
+    opacity: 0.1;
+  }
+</style>

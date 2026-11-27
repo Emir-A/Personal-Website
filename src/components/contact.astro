@@ -1,13 +1,15 @@
 ---
 import { Icon } from 'astro-icon/components';
 import localData from '../data/home.json';
+import ContactAurora from './contact-aurora.astro';
 
 ---
 
-<section id="contact" class="section-container">
+<section id="contact" class="section-container relative isolate">
+  <ContactAurora />
   <div class="container mx-auto">
     <div class="space-y-12">
-      <div class="contact-header opacity-0 mb-16">
+      <div class="contact-header mb-16">
         <h2 class="text-3xl md:text-4xl font-heading font-bold text-maintext mb-2 flex items-center gap-4">
             <span class="text-accent">/</span> Contact Me
           </h2>
@@ -23,7 +25,7 @@ import localData from '../data/home.json';
           <a 
             href={social.url} 
             target="_blank" 
-            class="contact-card opacity-0 group p-8 bg-accent/5 border border-accent/10 rounded-2xl hover:border-accent/40 hover:bg-accent/10 transition-all duration-300"
+            class="contact-card group p-8 border border-accent/10 rounded-2xl hover:border-accent/40 transition-colors duration-300"
           >
             <Icon 
               name={social.icon} 
@@ -37,7 +39,7 @@ import localData from '../data/home.json';
         ))}
       </div>
 
-      <div class="contact-footer opacity-0 pt-20 border-t border-white/5">
+      <div class="contact-footer pt-20 border-t border-white/5">
         <div class="flex justify-center items-center">
           <p class="text-subtext text-sm font-body">
             Made with Astro
@@ -50,66 +52,18 @@ import localData from '../data/home.json';
 </section>
 
 <style>
-  /* Header & Footer Initial State */
-  .contact-header,
-  .contact-footer {
-    transform: translateY(20px);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* Cards Initial State */
+  /* Keep text contrast independent of the moving light behind the cards. */
   .contact-card {
-    transform: translateY(20px) scale(0.95);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: var(--color-background);
+    background-color: color-mix(in srgb, var(--color-background), var(--color-accent) 5%);
   }
 
-  /* Shared Revealed State */
-  .contact-header.reveal,
-  .contact-card.reveal,
-  .contact-footer.reveal {
-    opacity: 1 !important;
-    transform: translateY(0) scale(1);
+  .contact-card:hover {
+    background-color: color-mix(in srgb, var(--color-background), var(--color-accent) 10%);
+  }
+
+  .contact-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
   }
 </style>
-
-<script>
-  const revealContact = () => {
-    const header = document.querySelector('.contact-header');
-    const footer = document.querySelector('.contact-footer');
-    const cards = document.querySelectorAll('.contact-card');
-    
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const target = entry.target as HTMLElement;
-
-          if (target.classList.contains('contact-card')) {
-            const index = Array.from(cards).indexOf(target);
-            // Stagger effect for the 4-column grid
-            setTimeout(() => {
-              target.classList.add('reveal');
-            }, (index % 4) * 150);
-          } else {
-            // Header and Footer reveal immediately
-            target.classList.add('reveal');
-          }
-          
-          observer.unobserve(target);
-        }
-      });
-    }, { 
-      threshold: 0.15,
-      rootMargin: '0px 0px -10px 0px'
-    });
-
-    if (header) observer.observe(header);
-    if (footer) observer.observe(footer);
-    cards.forEach(card => observer.observe(card));
-  }
-  
-  // Runs on initial load
-  window.addEventListener('load', revealContact);
-  
-  // Support for Astro View Transitions
-  document.addEventListener('astro:after-swap', revealContact);
-</script>
