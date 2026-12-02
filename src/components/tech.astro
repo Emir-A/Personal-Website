@@ -13,6 +13,12 @@ interface Category {
   skills: Skill[];
 }
 
+const levels = [
+  { label: 'Expert', level: 3 },
+  { label: 'Proficient', level: 2 },
+  { label: 'Beginner', level: 1 },
+];
+
 const BASE_URL = import.meta.env.PUBLIC_API_BASE_URL;
 let categories: Category[];
 
@@ -33,30 +39,23 @@ try {
   <div class="container mx-auto">
     <div class="tech-header flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
       <div>
-        <h2 class="text-3xl md:text-4xl font-heading font-bold text-maintext mb-2 flex items-center gap-4">
-          <span class="text-accent">/</span> Tech Stack
+        <h2 class="text-3xl md:text-4xl font-heading font-bold text-maintext mb-2 wrap-anywhere">
+          <span class="me-2 text-accent" aria-hidden="true">/</span> Tech Stack
         </h2>
         <p class="text-subtext font-body text-sm max-w-md">
           The technologies I use to build reliable, user-focused products from interface to infrastructure.
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-4 p-3 rounded-xl bg-accent/5 border border-accent/10 backdrop-blur-sm">
-        {[
-          { label: "Expert", level: 3 },
-          { label: "Proficient", level: 2 },
-          { label: "Beginner", level: 1 }
-        ].map((item, index) => (
-          <div class={`flex items-center gap-2 ${index > 0 ? 'md:border-l md:border-white/10 md:pl-4' : ''}`}>
-            <div class="flex gap-0.5">
+      <div class="reading-card flex flex-wrap gap-4 p-3 rounded-xl border border-accent/10">
+        {levels.map((item, index) => (
+          <div class={`flex min-w-0 items-center gap-2 ${index > 0 ? 'md:border-l md:border-white/10 md:pl-4' : ''}`}>
+            <div class="flex shrink-0 gap-0.5" aria-hidden="true">
               {[1, 2, 3].map((star) => (
-                <Icon 
-                  name="mdi:star" 
-                  class={`w-3 h-3 ${star <= item.level ? 'text-accent drop-shadow-[0_0_3px_var(--color-accent)]' : 'text-gray-600'}`} 
-                />
+                <Icon name={star <= item.level ? 'mdi:star' : 'mdi:star-outline'} class="size-3 text-maintext" />
               ))}
             </div>
-            <span class="text-xs uppercase tracking-wider text-subtext">{item.label}</span>
+            <span class="wrap-anywhere text-xs uppercase tracking-wider text-subtext">{item.label}</span>
           </div>
         ))}
       </div>
@@ -65,35 +64,28 @@ try {
     <div class="space-y-10">
       {categories.map((category) => (
         <div class="space-y-3">
-          <h3 class="text-maintext font-body text-[11px] uppercase tracking-[0.4em] ml-1">
+          <h3 class="text-maintext font-body text-xs uppercase tracking-[0.25em] ml-1 wrap-anywhere">
             {category.title}
           </h3>
           
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5 sm:gap-8">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-5 sm:gap-8">
             {category.skills.map((skill) => (
-              /* 'skill-card' and 'opacity-0' class already maintain reveal animation */
-              <div class="skill-card group relative flex items-stretch min-h-14 rounded-xl bg-accent/5 border border-accent/15 hover:border-accent/40 hover:bg-accent/10 transition-all duration-300">
+              <div class="skill-card reading-card group relative flex items-stretch min-h-14 min-w-0 rounded-xl border border-accent/15 hover:border-accent/40 transition-[border-color] duration-300">
                 
                 <div class="shrink-0 w-12 flex items-center justify-center rounded-l-xl bg-accent/15 transition-colors group-hover:bg-accent/20">
-                  <Icon name={skill.icon} class="w-7 h-7 group-hover:scale-110 transition-transform" />
+                  <Icon name={skill.icon} class="w-7 h-7 motion-safe:group-hover:scale-110 transition-transform" />
                 </div>
                 
-                <div class="flex items-center px-3 py-2 overflow-hidden w-full">
-                  <span class="font-body text-maintext/90 text-[13px] leading-tight font-medium tracking-tight line-clamp-2">
+                <div class="flex min-w-0 flex-1 items-center px-3 py-2">
+                  <span class="font-body text-maintext text-[0.8125rem] leading-tight font-medium tracking-tight wrap-anywhere">
                     {skill.name}
                   </span>
                 </div>
 
-                <div class="absolute -bottom-2 -right-1 z-10 flex gap-0 px-1 py-0.5 bg-container rounded-md border border-white/10 shadow-lg group-hover:border-accent/30 transition-all">
+                <span class="sr-only">{levels.find(item => item.level === skill.level)?.label ?? `${skill.level} out of 3`}</span>
+                <div aria-hidden="true" class="absolute -bottom-2 -right-1 z-10 flex gap-0 px-1 py-0.5 bg-background rounded-md border border-maintext/25 group-hover:border-accent/30 transition-[border-color]">
                   {[1, 2, 3].map((star) => (
-                    <Icon 
-                      name="mdi:star" 
-                      class={`w-3 h-3 transition-colors duration-500 ${
-                        star <= skill.level 
-                          ? 'text-accent drop-shadow-[0_0_3px_var(--color-accent)]' 
-                          : 'text-gray-600'
-                      }`} 
-                    />
+                    <Icon name={star <= skill.level ? 'mdi:star' : 'mdi:star-outline'} class="size-3 text-maintext" />
                   ))}
                 </div>
               </div>

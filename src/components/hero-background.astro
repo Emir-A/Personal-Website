@@ -3,158 +3,21 @@
 </div>
 
 <script>
-  const TAU = Math.PI * 2;
-
-  function mount(canvas: HTMLCanvasElement) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const themeRoot = document.documentElement;
-    let seed = 814;
-    const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-    const stars = Array.from({ length: 92 }, () => ({
-      x: random(), y: random() * 0.69, phase: random() * TAU,
-      speed: 0.6 + random() * 1.4, cross: random() > 0.91,
-    }));
-    let accent = '';
-    let background = '';
-    let light = false;
-    let visible = false;
-    let frame = 0;
-    let last = 0;
-    let time = 0;
-    let target = 0;
-    let offset = 0;
-
-    function draw() {
-      if (!ctx) return;
-      const { width, height } = canvas;
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = accent;
-      for (const star of stars) {
-        const x = Math.round(star.x * width - offset * 2);
-        const y = Math.round(star.y * height);
-        const edge = Math.min(1, Math.abs(star.x - 0.5) * 2 + 0.2);
-        const glow = 0.52 + Math.sin(star.phase + time * star.speed) * 0.29;
-        ctx.globalAlpha = glow * edge * (light ? 0.56 : 0.86);
-        ctx.fillRect(x, y, 1, 1);
-        if (star.cross && glow > 0.63) {
-          ctx.globalAlpha *= 0.38;
-          ctx.fillRect(x - 1, y, 3, 1);
-          ctx.fillRect(x, y - 1, 1, 3);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      for (const near of [false, true]) {
-        const base = near ? 0.91 : 0.82;
-        const depth = near ? 8 : 4;
-        ctx.fillStyle = `color-mix(in srgb, ${accent} ${near ? 13 : 25}%, ${background})`;
-        ctx.beginPath();
-        ctx.moveTo(0, height);
-        let previousY = height;
-        for (let x = 0; x <= width; x++) {
-          const u = (x + offset * depth) / width;
-          const phase = near ? 1.8 : 0.4;
-          // Lower the ridges in the middle so the intro stays clear.
-          const shoulders = Math.min(1, Math.abs(u - 0.5) * 2.4);
-          const contour = 0.07 * Math.sin(u * 16 + phase)
-            + 0.033 * Math.sin(u * 30 + phase)
-            + 0.015 * Math.sin(u * 77 - phase);
-          const y = Math.round(height * (base + contour * shoulders ** 2));
-          if (x) ctx.lineTo(x, previousY);
-          ctx.lineTo(x, y);
-          previousY = y;
-        }
-        ctx.lineTo(width, height);
-        ctx.fill();
-      }
-    }
-
-    function resize() {
-      const { width, height } = canvas.getBoundingClientRect();
-      const scale = Math.max(2, Math.min(4, Math.round(width / 330)));
-      canvas.width = Math.max(1, Math.ceil(width / scale));
-      canvas.height = Math.max(1, Math.ceil(height / scale));
-      draw();
-    }
-
-    function updateTheme() {
-      const style = getComputedStyle(canvas);
-      accent = style.getPropertyValue('--color-accent').trim() || '#A78BFA';
-      background = style.getPropertyValue('--color-background').trim() || '#0F0D29';
-      light = themeRoot.dataset.theme?.endsWith('-light') ?? false;
-      draw();
-    }
-
-    function animate(now: number) {
-      frame = requestAnimationFrame(animate);
-      if (now - last < 31) return;
-      const dt = last ? Math.min(now - last, 80) / 1000 : 0;
-      last = now;
-      time += dt;
-      offset += (target - offset) * (1 - Math.exp(-dt * 4));
-      draw();
-    }
-
-    function syncAnimation() {
-      if (visible && !document.hidden && !motion.matches) {
-        if (!frame) frame = requestAnimationFrame(animate);
-      } else {
-        cancelAnimationFrame(frame);
-        frame = last = 0;
-        if (motion.matches) {
-          target = offset = time = 0;
-          draw();
-        }
-      }
-    }
-
-    function onPointer(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || motion.matches) return;
-      const rect = canvas.getBoundingClientRect();
-      target = Math.max(-1, Math.min(1, 2 * (event.clientX - rect.left) / rect.width - 1));
-    }
-
-    const hero = canvas.closest('section');
-    const resizeObserver = new ResizeObserver(resize);
-    const themeObserver = new MutationObserver(updateTheme);
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncAnimation();
-    });
-    updateTheme();
-    resizeObserver.observe(canvas);
-    themeObserver.observe(themeRoot, { attributes: true, attributeFilter: ['data-theme'] });
-    visibilityObserver.observe(canvas);
-    hero?.addEventListener('pointermove', onPointer, { passive: true });
-    hero?.addEventListener('pointerleave', () => { target = 0; });
-    motion.addEventListener('change', syncAnimation);
-    document.addEventListener('visibilitychange', syncAnimation);
-  }
-
-  document.querySelectorAll<HTMLCanvasElement>('[data-hero-landscape]').forEach(mount);
+  import { mountDawn } from '../utils/pixel-dawn';
+  document.querySelectorAll<HTMLCanvasElement>('[data-hero-landscape]').forEach(mountDawn);
 </script>
 
 <style>
   .hero-scene {
     position: absolute;
-    inset: 0;
     z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
     pointer-events: none;
-    overflow: hidden;
-    background: radial-gradient(ellipse at 50% 85%,
-      color-mix(in srgb, var(--color-accent) 14%, transparent),
-      transparent 66%);
-    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 88%, transparent),
-      linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-    mask-composite: intersect;
+    background: var(--color-background);
+    mask-image: linear-gradient(to bottom, black 95%, transparent);
   }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-  }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 </style>

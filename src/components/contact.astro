@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import localData from '../data/home.json';
 import ContactAurora from './contact-aurora.astro';
 
+
 ---
 
 <section id="contact" class="section-container relative isolate">
@@ -10,12 +11,13 @@ import ContactAurora from './contact-aurora.astro';
   <div class="container mx-auto">
     <div class="space-y-12">
       <div class="contact-header mb-16">
-        <h2 class="text-3xl md:text-4xl font-heading font-bold text-maintext mb-2 flex items-center gap-4">
-            <span class="text-accent">/</span> Contact Me
+        <h2 class="text-3xl md:text-4xl font-heading font-bold text-maintext mb-2 wrap-anywhere">
+            <span class="me-2 text-accent" aria-hidden="true">/</span> Contact Me
           </h2>
         <p class="text-subtext font-body text-sm max-w-md">
           Feel free to reach out. I'm always open to discussing new projects and opportunities.
         </p>
+
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
@@ -25,14 +27,14 @@ import ContactAurora from './contact-aurora.astro';
           <a 
             href={social.url} 
             target="_blank" 
-            class="contact-card group p-8 border border-accent/10 rounded-2xl hover:border-accent/40 transition-colors duration-300"
+            class="contact-card group min-w-0 p-6 md:p-8 border border-accent/10 rounded-2xl hover:border-accent/40 transition-[border-color] duration-300"
           >
             <Icon 
               name={social.icon} 
-              class="w-10 h-10 text-accent mb-4 mx-auto group-hover:scale-110 transition-transform" 
+              class="w-10 h-10 text-accent mb-4 mx-auto motion-safe:group-hover:scale-110 transition-transform"
             />
             <h3 class="text-maintext font-bold mb-1">{social.name}</h3>
-            <p class="text-subtext text-xs truncate px-2">
+            <p class="text-subtext text-xs wrap-anywhere">
               {social.url.replace('https://', '').replace('mailto:', '').replace('wa.me/', '+')}
             </p>
           </a>
