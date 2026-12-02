@@ -14,9 +14,10 @@
 </style>
 
 <script>
+  import { observeAmbientScene } from '../utils/ambient-motion';
+
   const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const FRAME_MS = 50;
-  const DRIFT_MS = 4800;
+  const DRIFT_MS = 12000;
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
   const smooth = (value: number) => {
     const u = clamp(value);
@@ -28,16 +29,12 @@
     if (!ctx) return;
 
     const root = document.documentElement;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let image: ImageData | undefined;
     let rowFade = new Float32Array(0);
     let columnFade = new Float32Array(0);
     let rgb = [0, 0, 0];
     let strength = 0;
-    let inView = false;
-    let frame = 0;
-    let last = 0;
-    let elapsed = DRIFT_MS;
+    let elapsed = 0;
 
     function draw(progress: number) {
       if (!image || !ctx) return;
@@ -45,7 +42,7 @@
       const [red, green, blue] = rgb;
       const phase = 0.94;
       const amplitude = Math.min(1, 0.62 + 0.35 * width / height);
-      // A single swell crosses both curtains and returns to the same still frame.
+      // The swell crosses both curtains and returns to the same still frame.
       const travel = -0.2 + 1.4 * smooth(progress);
       const swell = 4 * progress * (1 - progress);
 
@@ -91,7 +88,7 @@
       const color = Number.parseInt(String(ctx.fillStyle).slice(1), 16);
       rgb = [color >> 16 & 255, color >> 8 & 255, color & 255];
       strength = root.dataset.theme?.endsWith('-light') ? 111 : 221;
-      draw(reduced.matches ? 1 : elapsed / DRIFT_MS);
+      draw(elapsed / DRIFT_MS);
     }
 
     function resize() {
@@ -109,42 +106,20 @@
         smooth((y / h - 0.045) / 0.29) * smooth((0.97 - y / h) / 0.18));
       columnFade = Float32Array.from({ length: w }, (_, x) =>
         smooth(Math.min(x, w - x - 1) / (w * 0.13)));
-      draw(reduced.matches ? 1 : elapsed / DRIFT_MS);
-    }
-
-    function tick(now: number) {
-      if (now - last >= FRAME_MS) {
-        elapsed = Math.min(DRIFT_MS, elapsed + (last ? Math.min(now - last, 100) : 0));
-        last = now;
-        draw(elapsed / DRIFT_MS);
-      }
-      frame = elapsed < DRIFT_MS ? requestAnimationFrame(tick) : 0;
-    }
-
-    function sync() {
-      if (inView && !document.hidden && !reduced.matches && elapsed < DRIFT_MS) {
-        if (!frame) frame = requestAnimationFrame(tick);
-      } else {
-        cancelAnimationFrame(frame);
-        frame = last = 0;
-        if (reduced.matches) {
-          elapsed = DRIFT_MS;
-          draw(1);
-        }
-      }
+      draw(elapsed / DRIFT_MS);
     }
 
     updateTheme();
     resize();
     new ResizeObserver(resize).observe(canvas);
     new MutationObserver(updateTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !inView && elapsed === DRIFT_MS && !reduced.matches) elapsed = 0;
-      inView = entry.isIntersecting;
-      sync();
-    }, { rootMargin: '0px 0px -12% 0px' }).observe(canvas);
-    document.addEventListener('visibilitychange', sync);
-    reduced.addEventListener('change', sync);
+    observeAmbientScene(canvas, 72, (delta) => {
+      elapsed = (elapsed + delta) % DRIFT_MS;
+      draw(elapsed / DRIFT_MS);
+    }, () => {
+      elapsed = 0;
+      draw(0);
+    });
   }
 
   document.querySelectorAll<HTMLCanvasElement>('[data-contact-aurora]').forEach(mountAurora);

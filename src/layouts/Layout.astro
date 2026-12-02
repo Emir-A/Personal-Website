@@ -12,6 +12,7 @@ const { title, matrixBackground = true } = Astro.props;
 
 const baseTheme = SITE_CONFIG.baseTheme;
 const defaultTheme = `${baseTheme}-dark`;
+const glyphs = [...'{}[]()<>/=+*01;'];
 ---
 
 <!doctype html>
@@ -22,24 +23,25 @@ const defaultTheme = `${baseTheme}-dark`;
     <link rel="icon" type="image/png" href="/favicon.ico" />
     <title>{title}</title>
 
-    <!-- THEME TOGGLE SCRIPT -->
-    <script is:inline define:vars={{ baseTheme, defaultTheme }}>
-      try {
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === `${baseTheme}-light` || savedTheme === defaultTheme) {
-          document.documentElement.dataset.theme = savedTheme;
-        }
-      } catch { /* The server-rendered theme still works when storage is blocked. */ }
-    </script>
+    <meta name="color-scheme" content="dark" />
 
   </head>
   <body class="bg-container relative min-h-screen overflow-x-hidden antialiased">
     {matrixBackground && (
       <div
         id="matrix-container"
-        class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"
-        style="mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);"
-      ></div>
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none font-heading font-extralight text-textrain/35"
+        style="mask-image: linear-gradient(black 80%, transparent);"
+      >
+        {Array.from({ length: 20 }, (_, i) => (
+          <span class="absolute leading-none" style={{
+            left: `${5 + (i * 37) % 90}%`,
+            top: `${6 + (i * 43) % 82}%`,
+            fontSize: `${10 + (i * 7) % 11}px`,
+          }}>{glyphs[i % glyphs.length]}</span>
+        ))}
+      </div>
     )}
 
     <a class="skip-to-content" href="#main-content">Skip to content</a>
@@ -78,80 +80,7 @@ const defaultTheme = `${baseTheme}-dark`;
     </button>
 
     <script>
-      const container = document.getElementById('matrix-container');
-      const characters = "{}[]()<>/\=+*01;";
-      // const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@&%";
-
-      function createLetter() {
-        if (!container) return;
-
-        const span = document.createElement('span');
-        const char = characters[Math.floor(Math.random() * characters.length)];
-        const color = "var(--color-textrain)";
-        
-        const left = Math.random() * 100; 
-        const duration = 4 + Math.random() * 8; // 4s to 10s
-        const size = 10 + Math.random() * 10; // 10px to 20px
-        
-        span.innerText = char;
-        span.className = 'falling-letter';
-        span.style.left = `${left}vw`;
-        span.style.color = color;
-        span.style.fontSize = `${size}px`;
-        span.style.animationDuration = `${duration}s`;
-        
-        // Add a slight glow effect
-        span.style.textShadow = `0 0 5px ${color}`;
-        
-        container.appendChild(span);
-
-        setTimeout(() => {
-          span.remove();
-        }, duration * 1000);
-      }
-
-
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      if (container && window.innerWidth > 768 && !reducedMotion.matches) {
-        // one letter every 250ms
-        setInterval(() => {
-          if (!document.hidden && !reducedMotion.matches) createLetter();
-        }, 250);
-      } else if (container) {
-        // Static scatter effect for mobile optimization
-        const mobileCount = 20; 
-        for (let i = 0; i < mobileCount; i++) {
-          createStaticLetter();
-        }
-      }
-
-      function createStaticLetter() {
-        if (!container) return;
-
-        const span = document.createElement('span');
-        const char = characters[Math.floor(Math.random() * characters.length)];
-        const color = "var(--color-textrain)";
-        
-        const left = Math.random() * 100; 
-        const top = Math.random() * 90; // Random vertical position
-        const size = 10 + Math.random() * 10;
-        
-        span.innerText = char;
-        span.className = 'falling-letter static-letter';
-        
-        // Override animation for mobile 'none'
-        span.style.animation = 'none'; 
-        span.style.left = `${left}vw`;
-        span.style.top = `${top}vh`;
-        span.style.color = color;
-        span.style.fontSize = `${size}px`;
-        span.style.opacity = (0.1 + Math.random() * 0.3).toString();
-        span.style.textShadow = `0 0 5px ${color}`;
-        
-        container.appendChild(span);
-      }
-
-      
       const toTop = document.getElementById('to-top');
       const main = document.getElementById('main-content');
       const progressCircle = document.getElementById('progress-circle');
