@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local design tooling and planning notes
+/.impeccable/
+/PRODUCT.md
+/docs/audit-fix-plan.md
+/docs/hero-motion-plan.md
