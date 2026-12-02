@@ -12,7 +12,6 @@ interface Props {
 
 const { item, variant } = Astro.props;
 
-const isMobile = variant === 'mobile';
 const isLeft = variant === 'desktop-left';
 
 const alignmentClass = isLeft ? "text-right" : "";
@@ -20,14 +19,14 @@ const alignmentClass = isLeft ? "text-right" : "";
 const skillContainerClasses = `flex flex-wrap gap-2 ${isLeft ? 'justify-end' : ''}`;
 ---
 
-<div class={`bg-accent/5 border border-accent/10 p-4 md:p-6 rounded-2xl hover:border-accent/40 transition-all group ${alignmentClass}`}>
-  <span class={`font-mono text-xs tracking-widest uppercase text-accent/75`}>{item.period}</span>
+<div class={`reading-card wrap-anywhere border border-accent/10 p-4 md:p-6 rounded-2xl hover:border-accent/40 transition-[border-color] group ${alignmentClass}`}>
+  <span class="font-mono text-xs tracking-widest uppercase text-subtext">{item.period}</span>
   <h3 class="text-xl font-heading font-bold text-maintext mt-1">{item.role}</h3>
-  <p class="text-accent text-sm mb-4">{item.company}</p>
-  <p class="text-subtext font-body text-sm leading-relaxed mb-4">{item.description}</p>
+  <p class="text-maintext text-sm mb-4">{item.company}</p>
+  <p class="text-pretty text-subtext font-body text-sm leading-relaxed mb-4">{item.description}</p>
   <div class={skillContainerClasses}>
     {item.skills.map((skill: string) => (
-      <span class={`rounded-md text-[10px] px-2 md:px-4 py-1 bg-accent/5 border border-accent/10 text-accent/80 group-hover:border-accent/40 group-hover:text-accent`}>{skill}</span>
+      <span class="min-w-0 rounded-md text-xs px-2 md:px-4 py-1 bg-accent/5 border border-accent/10 text-maintext group-hover:border-accent/40">{skill}</span>
     ))}
   </div>
 </div>
